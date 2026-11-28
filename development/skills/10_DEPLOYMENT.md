@@ -2,7 +2,7 @@
 
 **Purpose:** Record the release process documented for the ecosystem and its unverified prerequisites.
 
-**Confidence note:** Verified against `../git-guidelines.md` on 2026-11-12. The code wins (see 16).
+**Confidence note:** Verified against [`../../deployment/git-guidelines.md`](../../deployment/git-guidelines.md) on 2026-11-12. The code wins (see 16).
 
 ## Documented promotion model
 

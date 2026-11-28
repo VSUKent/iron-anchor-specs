@@ -15,7 +15,7 @@ git -C .\iron-anchor-web status --short --branch
 git -C .\iron-anchor-specs status --short --branch
 ```
 
-These commands were run against this checkout. Each repository reports an unborn `main` with a missing `origin/main`; the API, Android, and web `AGENTS.md` files are untracked, and the specs `AGENTS.md` and `git-guidelines.md` are untracked. Do not treat this local state as the remote project's history.
+These commands were run against this checkout. Each repository reports an unborn `main` with a missing `origin/main`; the API, Android, and web `AGENTS.md` files are untracked, and the specs `AGENTS.md` and `deployment/git-guidelines.md` are untracked. Do not treat this local state as the remote project's history.
 
 ## Setup, change, test, release
 

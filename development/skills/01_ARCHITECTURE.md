@@ -13,7 +13,7 @@ The checkout names three products: an API, an Android application, and a web fro
 | `iron-anchor-api` | Communication between Supabase database API and clients | None present |
 | `iron-anchor-android` | Android application | None present |
 | `iron-anchor-web` | Regulatory compliance front end | None present |
-| `iron-anchor-specs` | Ecosystem specifications | Only `git-guidelines.md` present |
+| `iron-anchor-specs` | Ecosystem specifications | Business logic, database design choices, deployment guidance, analysis, and development skills |
 
 ## Data flow and boundaries
 
@@ -26,4 +26,4 @@ No implementation decision records, diagrams, migrations, or commit history are 
 ## Debt register
 
 1. **Critical evidence gap:** source trees and history are absent, so component responsibilities and cross-product contracts cannot be validated. Restore/populate the project repositories before documenting architecture as fact.
-2. **Policy customization gap:** `../git-guidelines.md` still uses `code-name` and `CN` placeholders despite the `iron-anchor-*` directory names. Confirm the canonical product code and prefixes before creating tags or relying on example scopes (see 10 and 15).
+2. **Policy customization gap:** `../../deployment/git-guidelines.md` still uses `code-name` and `CN` placeholders despite the `iron-anchor-*` directory names. Confirm the canonical product code and prefixes before creating tags or relying on example scopes (see 10 and 15).

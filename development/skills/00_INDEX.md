@@ -11,7 +11,7 @@
 | Understand the product boundaries | 01, then 02 |
 | Change application code | 02, 03, 04, and the relevant product docs (07–13) |
 | Investigate a failure | 05, then 06 and the relevant product doc |
-| Release or change branches/tags | 10 and `../git-guidelines.md` |
+| Release or change branches/tags | 10 and [`../../deployment/git-guidelines.md`](../../deployment/git-guidelines.md) |
 | Set up, test, or contribute | 11, 14, then 04 |
 | Assess known gaps | 15; do not treat unassessed areas as safe |
 | Add or correct project knowledge | `INBOX.md`, then 00 and the destination document |
