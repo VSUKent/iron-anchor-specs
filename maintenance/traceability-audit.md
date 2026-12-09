@@ -76,7 +76,7 @@ The code wins for implementation questions. Specifications remain the requiremen
 4. **Favorite route validation drift:** [features/favorites.py](/C:/repos/iron-anchor-ecosystem/iron-anchor-api/iron_anchor/features/favorites.py) inserts listing UUIDs without checking that the listing exists and is active. Sync write validation checks active listings, creating cross-path behavior drift.
 5. **Alert route validation drift:** [features/favorites.py](/C:/repos/iron-anchor-ecosystem/iron-anchor-api/iron_anchor/features/favorites.py) inserts barangay alerts without checking that the barangay is active and archived. Sync write validation checks both.
 6. **Report route validation drift:** [features/moderation.py](/C:/repos/iron-anchor-ecosystem/iron-anchor-api/iron_anchor/features/moderation.py) delegates to `report()` in [services.py](/C:/repos/iron-anchor-ecosystem/iron-anchor-api/iron_anchor/services.py), which validates reason/UUID but does not verify the listing is active and not archived. Sync report creation validates the listing.
-7. **Role revoke idempotency drift:** [features/admin_roles.py](/C:/repos/iron-anchor-ecosystem/iron-anchor-api/iron_anchor/features/admin_roles.py) requires an idempotency key for role assignment but not role revocation. This contradicts the API reference and general mutation policy.
+7. **Role revoke idempotency exception:** [features/admin_roles.py](/C:/repos/iron-anchor-ecosystem/iron-anchor-api/iron_anchor/features/admin_roles.py) requires an idempotency key for role assignment but not role revocation. The revoke operation is repeat-safe because later requests find no live matching row, although this differs from the general feature-mutation convention.
 8. **Authentication contradiction:** business requirements specify Google/Supabase sign-in, while `SESSION_TOKENS_JSON` is the only implementation and is explicitly a stub.
 9. **Storage contradiction:** private storage buckets and document/photo metadata exist in SQL/API code, but no signed upload/download/lifecycle endpoint is implemented.
 10. **Alert contradiction:** the API exposes pull feed `GET /api/alerts/new-listings`; no push registration or delivery implementation exists.
@@ -86,6 +86,17 @@ The code wins for implementation questions. Specifications remain the requiremen
 14. **Test gap:** API tests use `FakeDB`; no live Supabase/RLS/migration test is present.
 15. **Web scope gap:** the web proxy allowlists all API/sync routes, but the web UI implements only compliance and cookie consent pages.
 16. **Schema/migration gap:** only SQL snapshot and forward migration are present; no migration runner or applied-migration history exists in the repositories.
+
+### API route drift and Android journey impact
+
+| Route drift | Current code | Android journey impact |
+|---|---|---|
+| `PATCH /api/listings/<listing_uuid>` accepts `status` and does not restrict owner values | Broad allowed-field set includes `status`; no draft/active validation in this route | **Blocks core ownership journey risk:** Android must not rely on owner status validation and must treat moderation statuses as moderator-only. Owner create/edit may be accepted or rejected inconsistently. |
+| Feature listing create/update and publishability | [create_listing](/C:/repos/iron-anchor-ecosystem/iron-anchor-api/iron_anchor/services.py) checks basic fields; active publish constraints depend on database triggers | **Blocks active-publish journey until fixed:** an Android active-listing form can receive an upstream/validation inconsistency instead of a deterministic field-level error. |
+| `POST /api/favorites` skips listing existence/activity checks | [features/favorites.py](/C:/repos/iron-anchor-ecosystem/iron-anchor-api/iron_anchor/features/favorites.py) creates favorite rows for supplied listing UUIDs; sync route separately validates active parents | **Does not block normal active-list favorites:** it does block data-integrity correctness for deleted, draft, or missing listings and can desynchronize feature/sync behavior. |
+| `POST /api/alerts` skips active barangay checks | Feature route inserts supplied barangay UUIDs; sync route validates active barangays | **Does not block normal alert setup for active barangays:** invalid/inactive barangays can produce subscriptions that fail to behave consistently. |
+| `POST /api/reports` skips active-listing verification | Feature route validates reason/listing UUID shape but not active/archived state; sync report creation separately validates active listings | **Does not block reporting of a normally active listing:** it weakens moderation integrity and can allow reports on listings Android should no longer present. |
+| `DELETE /api/admin/users/<user_uuid>/roles/<role>` lacks `Idempotency-Key` | Repeated live-row updates archive on first call and match no live row on later calls | **Does not block Android user/owner journeys:** it blocks or complicates a strict universal-mutation policy, but is operationally repeat-safe. Android moderator/admin setup may document it as an exception. |
 
 ## Missing endpoints
 
@@ -155,13 +166,13 @@ No web integration test calls the proxy route or live API.
 
 ## Measurable later Android acceptance criteria
 
-1. Every mutation sends `Authorization` and `Idempotency-Key` where required; replay produces no duplicate server row.
+1. Feature mutations send `Authorization` and `Idempotency-Key` where required; replay produces no duplicate server row. `/api/sync/<table>` writes use UUID and `updated_at` LWW instead of `Idempotency-Key`. Role revoke is safe by repeated soft-archive exception.
 2. Guest browse/detail expose only public fields, coarsened coordinates, and public photo metadata.
 3. Active listings cannot be created or updated without complete core fields and at least one active photo.
 4. Owner updates can set only `draft|active`; hidden/rejected/removed/closed are moderator-only.
 5. Favorite and alert writes reject missing/inactive listings or barangays.
 6. Report writes reject inactive, missing, or archived listings.
-7. Role revoke requires a valid idempotency key and remains system-administrator-only.
+7. Role revoke remains system-administrator-only and is repeat-safe without `Idempotency-Key`; role assignment requires the key.
 8. Sync pulls deduplicate UUIDs, apply inclusive `since`, cap pages, and never resurrect tombstones.
 9. Sync pushes treat stale writes as stored rows, archive-on-timestamp-tie wins, and return per-row orphan/invalid/forbidden status.
 10. Loading, empty, validation, offline, retry, server-failure, lifecycle, and accessibility states are reproducible.
