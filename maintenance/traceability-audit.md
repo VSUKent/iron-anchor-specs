@@ -21,15 +21,15 @@ The code wins for implementation questions. Specifications remain the requiremen
 | Specifications | API reference, v1.0/v1.1 business logic, SQL snapshot, forward sync migration, web design draft, and Android prompt are present. |
 | API | Flask application in `app.py` and `iron_anchor/`; Supabase service adapter, stub bearer auth, feature routes, table registry, and generic sync routes are implemented. |
 | Web | Nuxt 3 landing/compliance pages and a server-side API proxy are implemented. There is no marketplace browse/list/detail UI. |
-| Android | Compose template only: `MainActivity`, theme, resources, Gradle wrapper, and example tests. No feature code, networking, navigation, auth, persistence, maps, or API models exist. |
+| Android | Compose listing browse → detail journey is implemented with a lifecycle-retained state holder, HTTP repository, API models, public catalog/listing reads, and loading/empty/error/retry states. No authentication, persistence, maps, or image loading is implemented. |
 
 ## Requirements-to-code matrix
 
 | Requirement | Verified API location | Verified web location | Verified Android location | Existing tests |
 |---|---|---|---|---|
-| Public browse/search/filter | `GET /api/listings` and `public_listing_search` in `features/listings.py`/`services.py` | Proxy allowlist only in `server/api/[...path].ts`; no browse UI | Not implemented | API public list/detail/compare and route-contract tests |
-| Map/list/detail/compare | Public compare/detail/list routes; public view coarsens location | Proxy allowlist only | Not implemented | Compare and public detail tests; no map UI test |
-| Guest privacy | Public view excludes exact coordinate/private/detail fields; signed-in detail adds private details | Proxy forwards API data; no marketplace UI | Not implemented | Public detail test checks no private details |
+| Public browse/search/filter | `GET /api/listings` and `public_listing_search` in `features/listings.py`/`services.py` | Proxy allowlist only in `server/api/[...path].ts`; no browse UI | Browse, server filters, paging, and local title filter in `ui/listings/ListingsScreen.kt` and `data/ListingsRepository.kt` | API public list/detail/compare and route-contract tests; Android unit and instrumented listing tests |
+| Map/list/detail/compare | Public compare/detail/list routes; public view coarsens location | Proxy allowlist only | Browse and listing detail implemented; map and compare are not implemented | Compare and public detail tests; Android browse/detail journey tests; no map UI test |
+| Guest privacy | Public view excludes exact coordinate/private/detail fields; signed-in detail adds private details | Proxy forwards API data; no marketplace UI | Public reads only; no bearer credentials sent; exact coordinates and storage paths are not rendered | Public detail test checks no private details; Android tests assert public request behavior |
 | Auth | Temporary `SESSION_TOKENS_JSON` bearer map; no Google/Supabase sign-in verification | Proxy forwards Authorization and drops browser Origin | No auth implementation | Stub bearer, unauthorized, role tests |
 | Listing create/update/delete | `features/listings.py`; `create_listing` in `services.py` | Proxy allowlist only | Not implemented | Listing replay test; no owner-update/status test |
 | Photos/documents | Photo metadata embedded in listing create; document metadata routes | Proxy allowlist only | Not implemented | Document owner/read/soft-delete tests; no object upload/download test |
@@ -39,7 +39,7 @@ The code wins for implementation questions. Specifications remain the requiremen
 | Reports/moderation | `features/moderation.py` | Proxy allowlist only | Not implemented | Route registration; limited feature coverage |
 | Admin/catalog/settings/metrics/roles | Admin feature modules | Proxy allowlist only | Not implemented | Metrics and role assignment tests |
 | Offline sync | `registry.py`, `sync.py`, migration function | Proxy allowlist only | Not implemented | Registry, stale, orphan, tombstone, batch, scope, and admin tests |
-| Privacy/compliance | API envelope, proxy guard, public/private route checks | Regulatory pages and local cookie consent | Not implemented | Cookie consent and proxy-key tests |
+| Privacy/compliance | API envelope, proxy guard, public/private route checks | Regulatory pages and local cookie consent | Android INTERNET-only networking; no auth/session, exact-coordinate, or storage-path UI | Cookie consent and proxy-key tests; Android accessibility and no-Authorization-header checks |
 
 ## Contract locations
 
@@ -80,7 +80,7 @@ The code wins for implementation questions. Specifications remain the requiremen
 8. **Authentication contradiction:** business requirements specify Google/Supabase sign-in, while `SESSION_TOKENS_JSON` is the only implementation and is explicitly a stub.
 9. **Storage contradiction:** private storage buckets and document/photo metadata exist in SQL/API code, but no signed upload/download/lifecycle endpoint is implemented.
 10. **Alert contradiction:** the API exposes pull feed `GET /api/alerts/new-listings`; no push registration or delivery implementation exists.
-11. **Android manifest risk:** no `android.permission.INTERNET` declaration exists, and no network dependency/configuration exists.
+11. **Android live-verification risk:** the configured listing endpoint currently returns HTTP 502 (`IA-502`); successful live browse/detail behavior remains unverified.
 12. **Android theme drift:** Android uses the template purple/dynamic Material theme; it does not implement Landsome web tokens.
 13. **Android backup drift:** `android:allowBackup=true` and backup rules exist, but no Android secret/token/document backup exclusions are defined.
 14. **Test gap:** API tests use `FakeDB`; no live Supabase/RLS/migration test is present.
@@ -105,8 +105,6 @@ The code wins for implementation questions. Specifications remain the requiremen
 - Object deletion/lifecycle endpoints.
 - Push-notification registration and delivery endpoints.
 - Account deletion/export and server-side retention workflow.
-- Android-specific API models/client are absent; no Android endpoint client exists.
-
 No Android-specific BFF is required as a present-day contract: native Android may use the existing API routes directly, subject to a later security decision.
 
 ## Schema and migration findings
@@ -133,11 +131,11 @@ No Android-specific BFF is required as a present-day contract: native Android ma
 | `CODE_NAME_WEB_PROXY_KEY` | Guard | Runtime config/proxy | Not used | Documented |
 | `CODE_NAME_API_PROXY_KEY` | Response header | Runtime config/verification | Not used | Documented |
 | `CODE_NAME_API_BASE` | Not used | Runtime config/proxy | Not used | Documented |
-| `VERCEL_ENV` | Proxy fail-safe | Runtime config | Not used | Now in both `.env.example` files |
 | `LOG_LEVEL` | `app.py` | Not used | Not used | Now in API `.env.example` |
 | `PORT` | `app.py` | Not used | Not used | Now in API `.env.example` |
+| `ironAnchorApiBaseUrl` | Not used | Not used | `gradle.properties` → debug `BuildConfig` | Non-secret Gradle property; Android release value remains empty |
 
-Android currently has no environment/API configuration variables or build-variant definitions.
+Android's debug base URL is supplied by the non-secret `ironAnchorApiBaseUrl` Gradle property (`https://iron-anchor-api.vercel.app`); the release BuildConfig value is empty. The app does not configure API credentials or runtime secrets.
 
 ## Existing test evidence
 
@@ -160,9 +158,12 @@ No web integration test calls the proxy route or live API.
 
 ### Android
 
-- `ExampleUnitTest` only asserts `2 + 2 == 4`.
-- `ExampleInstrumentedTest` only asserts the package name.
-- No Compose UI, network, auth, repository, sync, offline, lifecycle, map, storage, or accessibility tests exist.
+- Unit tests: API URL/endpoint/error contract and price-range validation, plus the example smoke test (13 total).
+- `ListingsJourneyTest` plus `ExampleInstrumentedTest`: 12 instrumented tests cover the browse/detail outcome, loading, empty data, invalid input (no request), API failure/retry, simulated network failure/retry, synthetic HTTP 401/no Authorization header, malformed successful JSON, missing configuration, accessibility semantics, and slow-detail Activity recreation.
+- The final instrumentation run passed on API 26 and a physical Android 12/API 31 device. The full suite also passed on API 36; the primary journey passed on API 36 small (320×640 dp) and large (1280×800 dp) display profiles.
+- Build, unit-test, Android-test compile, connected instrumentation, and lint tasks completed. Lint reported 21 findings and no errors. No separate Gradle integration-test task exists.
+- Live reads: listings returned HTTP 502 (`IA-502`); barangay and land-type catalogs returned HTTP 200. No response bodies or production listing data were used in tests. Live browse/detail verification remains pending.
+- Runtime-permission denial is not applicable because Android requests only normal install-time `INTERNET`. Network loss was simulated with an injected `IOException`; physical airplane-mode testing was not performed. Unauthorized and malformed responses were synthetic. Upgrade from the prior scaffold succeeded on API 26; there is no local database or persisted user data to migrate.
 
 ## Measurable later Android acceptance criteria
 
@@ -175,10 +176,10 @@ No web integration test calls the proxy route or live API.
 7. Role revoke remains system-administrator-only and is repeat-safe without `Idempotency-Key`; role assignment requires the key.
 8. Sync pulls deduplicate UUIDs, apply inclusive `since`, cap pages, and never resurrect tombstones.
 9. Sync pushes treat stale writes as stored rows, archive-on-timestamp-tie wins, and return per-row orphan/invalid/forbidden status.
-10. Loading, empty, validation, offline, retry, server-failure, lifecycle, and accessibility states are reproducible.
+10. Loading, empty, validation, retry, server-failure, simulated offline, lifecycle-recreation, malformed-response, unauthorized-response, and accessibility states are covered by deterministic Android tests; a physical network-loss test remains outstanding.
 11. Primary screens have accessible names, visible focus, readable contrast, and touch targets.
-12. API/base URLs, bearer tokens, proxy keys, signing credentials, and storage credentials are absent from source/logs.
-13. `minSdk=26`, `targetSdk=37`, `compileSdk=37`, application ID `com.ironanchor.landsome`, and package `com.ironanchor.landsome` remain correct unless a later approved milestone changes them.
+12. Bearer tokens, proxy keys, signing credentials, and storage credentials are absent from source/logs. A non-secret API base URL may be supplied through the Gradle property and is never logged.
+13. `minSdk=26`, `targetSdk=36`, `compileSdk=36`, application ID `com.ironanchor.landsome`, and package `com.ironanchor.landsome` remain correct unless a later approved milestone changes them.
 14. Storage/photo/document operations enforce private access, MIME/size limits, and `<listing_uuid>/` object paths.
 
 ## Unresolved items for later discussion
