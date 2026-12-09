@@ -1181,7 +1181,7 @@ revoke all on function public.get_admin_platform_metrics() from public, anon;
 grant execute on function public.has_platform_role(text) to authenticated;
 grant execute on function public.get_admin_platform_metrics() to authenticated;
 
-grant select on public.public_listing_search, public.public_listing_photos to anon, authenticated;
+grant select on public.public_listing_search, public.public_listing_photos to anon, authenticated, service_role;
 grant select (barangay_uuid, name, slug, is_active) on public.barangays to anon;
 grant select (land_type_uuid, name, slug, is_active) on public.land_types to anon;
 
