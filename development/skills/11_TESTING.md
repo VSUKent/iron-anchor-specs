@@ -1,5 +1,7 @@
 # 11 — Testing
 
+**2026-12-09 supersession notice:** API and web tests now exist, and the Android repository has template tests. Use `../../maintenance/traceability-audit.md` for the current inventory; live integration and Android feature coverage remain unresolved.
+
 **Purpose:** Explain what testing evidence exists and what confidence it can support.
 
 **Confidence note:** Verified against recursive project file listings on 2026-11-12. The code wins (see 16).

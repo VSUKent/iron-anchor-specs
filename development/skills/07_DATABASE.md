@@ -1,5 +1,7 @@
 # 07 — Database
 
+**2026-12-09 supersession notice:** A SQL snapshot and forward sync migration now exist. Use `../../design/db-schema/v1.0.0.sql`, `../migration/v1.0.1_sync_merge_rows.sql`, and `../../maintenance/traceability-audit.md`; runtime Supabase parity remains unresolved.
+
 **Purpose:** Record database contracts and dangerous operations only when supported by schema or migration evidence.
 
 **Confidence note:** Verified against the available API repository files on 2026-11-12. The code wins (see 16).

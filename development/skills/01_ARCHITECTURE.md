@@ -1,5 +1,7 @@
 # 01 — Architecture
 
+**2026-12-09 supersession notice:** The repository inventory and implementation evidence in this document are stale. Use `../../maintenance/traceability-audit.md` and the current API, web, Android, schema, and migration repositories.
+
 **Purpose:** Describe product ownership, boundaries, and data flow; read this before making cross-product changes.
 
 **Confidence note:** Verified against the uncommitted repository snapshot and four `AGENTS.md` files on 2026-11-12. The code wins (see 16).

@@ -1,5 +1,7 @@
 # Business Logic
 
+> **Historical document:** This v1.0 brief is retained for traceability. For current Android planning, use `analysis/business-logic.md` (v1.1). Where they disagree, v1.1 controls unless a later approved milestone says otherwise.
+
 ## Project Details
 - Company/Team Name: Landsome
 - Project Code Name: Iron Anchor

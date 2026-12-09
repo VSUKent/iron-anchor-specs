@@ -1,5 +1,7 @@
 # 08 — API
 
+**2026-12-09 supersession notice:** API routes, middleware, registry, sync behavior, and tests now exist. Use `../../design/api/reference.md`, `../../../iron-anchor-api/`, and `../../maintenance/traceability-audit.md`; live Supabase verification remains unresolved.
+
 **Purpose:** Capture API contracts and route conventions when implementation evidence is available.
 
 **Confidence note:** Verified against the available API repository files on 2026-11-12. The code wins (see 16).

@@ -1,5 +1,7 @@
 # 02 — Project Structure
 
+**2026-12-09 supersession notice:** The observed tree and confidence note in this document are stale. Use `../../maintenance/traceability-audit.md` for the current repository inventory.
+
 **Purpose:** Show where project files currently live and avoid prescribing code locations without source evidence.
 
 **Confidence note:** Verified against recursive file listings of all four repositories on 2026-11-12. The code wins (see 16).

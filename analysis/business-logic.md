@@ -1,5 +1,7 @@
 # Business Logic Proposal (v1.1)
 
+> **Current planning source:** This v1.1 proposal is the updated business-logic baseline for Android planning. `business-logic-v1.0.md` is retained as historical reference and must not override this document.
+
 ## 1) Product Positioning
 
 Iron Anchor is a local-first marketplace for land listings in Baybay City. It turns fragmented and unreliable land opportunities into a single trusted directory where buyers, renters, and landowners can discover, evaluate, and transact with greater confidence.

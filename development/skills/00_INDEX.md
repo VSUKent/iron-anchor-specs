@@ -1,5 +1,7 @@
 # 00 — Index
 
+**2026-12-09 supersession notice:** The 2026-11-12 evidence claims that application source and history are absent are no longer current. The API, Android scaffold, and web implementation are now present. Use `maintenance/traceability-audit.md` for the current evidence-qualified baseline and update the skill documents from newly verified repository behavior.
+
 **Purpose:** Choose the project knowledge document to read for a task and keep this set current.
 
 **Confidence note:** Verified against the uncommitted repository snapshot (all four repositories have zero commits) on 2026-11-12. The code wins (see 16).

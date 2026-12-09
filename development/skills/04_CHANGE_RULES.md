@@ -1,5 +1,7 @@
 # 04 — Change Rules
 
+**2026-12-09 supersession notice:** The original "no lockstep set" evidence is stale. Use `../../maintenance/traceability-audit.md` and the current API registry, schema, migration, and API reference for implementation locks.
+
 **Purpose:** Identify verified lockstep sets and the retesting they require.
 
 **Confidence note:** Verified against all available project files on 2026-11-12. The code wins (see 16).

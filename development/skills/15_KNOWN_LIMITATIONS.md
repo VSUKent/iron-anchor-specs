@@ -1,5 +1,7 @@
 # 15 — Known Limitations
 
+**2026-12-09 supersession notice:** Limitation evidence has changed. Use `../../maintenance/traceability-audit.md` for resolved and unresolved planning items instead of relying on this document's original "unknown source" claims.
+
 **Purpose:** Rank the gaps most likely to mislead contributors using this checkout.
 
 **Confidence note:** Verified against all four repository states and available files on 2026-11-12. The code wins (see 16).
