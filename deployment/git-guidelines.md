@@ -522,38 +522,46 @@ Follow these rules whenever you create release tags for a repository:
 
 | Tag | ISO week | Release date | Commit |
 | --- | --- | --- | --- |
-|  |  |  |  |
+| `AIA.01.0.001` | 2026-W46 | 2026-11-13 | `3028917` |
+| `AIA.01.0.002` | 2026-W50 | 2026-12-11 | `82640c0` |
 
-Next release: **`AIA.01.0.001`**.
+Next release: **`AIA.01.0.003`**.
 
 #### iron-anchor-web — web front-end (WIA)
 
 | Tag | ISO week | Release date | Commit |
 | --- | --- | --- | --- |
-|  |  |  |  |
+| `WIA.01.0.001` | 2026-W46 | 2026-11-13 | `056c74e` |
+| `WIA.01.0.002` | 2026-W48 | 2026-11-28\* | `1fa38c6` |
+| `WIA.01.0.003` | 2026-W50 | 2026-12-11 | `b10e3f6` |
 
-Next release: **`WIA.01.0.001`**.
+Next release: **`WIA.01.0.004`**.
 
 #### iron-anchor-api — back-end api (BIA)
 
 | Tag | ISO week | Release date | Commit |
 | --- | --- | --- | --- |
-|  |  |  |  |
+| `BIA.01.0.001` | 2026-W46 | 2026-11-13 | `0e940bd` |
+| `BIA.01.0.002` | 2026-W48 | 2026-11-28\* | `0b70e3c` |
+| `BIA.01.0.003` | 2026-W50 | 2026-12-11 | `5474fad` |
 
-Next release: **`BIA.01.0.001`**.
+Next release: **`BIA.01.0.004`**.
 
 #### iron-anchor-specs — specifications (SIA)
 
 | Tag | ISO week | Release date | Commit |
 | --- | --- | --- | --- |
-|  |  |  |  |
+| `SIA.01.0.001` | 2026-W46 | 2026-11-14\* | `fdcb22c` |
+| `SIA.01.0.002` | 2026-W47 | 2026-11-20 | `bd59810` |
+| `SIA.01.0.003` | 2026-W48 | 2026-11-28\* | `d72cd85` |
+| `SIA.01.0.004` | 2026-W50 | 2026-12-11 | `47295a7` |
 
-Next release: **`SIA.01.0.001`**.
+Next release: **`SIA.01.0.005`**.
 
-Tags follow the same derivation rules above. Once the first weekly release is
+Tags follow the same derivation rules above. Once a weekly release is
 cut, record it here in the same format.
 
 \* The release date is clamped forward from Friday because the last commit in
-that ISO week landed on a weekend. ISO 2026-W41 is still in progress on
-2026-10-05; its release tags, including the first release of a new
-iron-anchor-app, should be cut after the Friday 2026-10-09 weekly cutoff.
+that ISO week landed on a weekend. ISO 2026-W51 is still in progress on
+2026-12-14; its release tags (`AIA.01.0.003`, `WIA.01.0.004`, `SIA.01.0.005`)
+should be cut after the Friday 2026-12-18 17:00 weekly cutoff.
