@@ -1,7 +1,7 @@
 # Iron Anchor Cross-Repository Traceability Audit
 
-Status: Evidence revalidated  
-Date: 2026-12-09
+Status: Evidence revalidated (v3 + Cloud Sync + Moderation + Security Hardening)  
+Date: 2026-12-15
 
 ## Scope and authority
 
@@ -18,10 +18,17 @@ The code wins for implementation questions. Specifications remain the requiremen
 
 | Area | Verified implementation |
 |---|---|
-| Specifications | API reference, v1.0/v1.1 business logic, SQL snapshot, forward sync migration, web design draft, and Android prompt are present. |
-| API | Flask application in `app.py` and `iron_anchor/`; Supabase service adapter, stub bearer auth, feature routes, table registry, and generic sync routes are implemented. |
-| Web | Nuxt 3 landing/compliance pages and a server-side API proxy are implemented. There is no marketplace browse/list/detail UI. |
-| Android | Compose listing browse → detail journey is implemented with a lifecycle-retained state holder, HTTP repository, API models, public catalog/listing reads, and loading/empty/error/retry states. No authentication, persistence, maps, or image loading is implemented. |
+| Specifications | Business logic v1.1, updated API reference, SQL snapshot `v1.0.0.sql`, forward migrations `v1.0.1` through `v1.0.6`, web design tokens, retroactive W46–W50 `<en-US>` release notes, and Android handoff. |
+| API | Flask application (`app.py`, `iron_anchor/`) with real Supabase JWT verification (`auth.py` with `SESSION_TOKENS_JSON` test fallback), server-side `q` search + combined price/area filters, hardened feature/moderation routes, table registry, and generic sync routes (135 pytest tests passing). |
+| Web | Nuxt 3 site deployed on Vercel (`https://iron-anchor-web.vercel.app`) with Landsome v3 branding, compliance pages (`/privacy`, `/terms`, `/cookies`, `/data-deletion`), auth landing pages (`/reset-password`, `/confirm-email`), server-side API proxy, and role-gated Moderator Console (`/moderation`). |
+| Android | Full Landsome v3 Jetpack Compose app (`com.ironanchor.landsome`) with Tarsier mascot onboarding, Light/Dark/System theme, live Google Sign-In & Supabase Email/Password + Forgot Password, Keystore AES-GCM token encryption, 92 Baybay barangays, maximizable OSMDroid Street/Satellite maps, camera/gallery photo uploads, private Land Title / Tax Dec document uploads (`listing-documents`) + `pending` verification sync, direct seller contact (Phone/Messenger), cloud-synced favorites/alerts/reports, interactive Updates, and real server-side Account Deletion (`delete-account` Edge Function). |
+
+## Intentional Product Decisions (Superseding Early Draft Notes)
+
+- **Direct Seller Contact replaces in-app chat**: Signed-in buyers view the seller's Phone and Facebook/Messenger contact directly on listing details (one-tap call/open/copy); guests are prompted to sign in first.
+- **For Sale & For Rent only**: Lease terminology was removed across UI copy and seeded listings.
+- **Authenticated Android write path**: Android reads public catalogs/search through `iron-anchor-api` (`GET /api/listings`, `/api/barangays`, `/api/land-types`) and writes authenticated seller/buyer mutations directly to Supabase PostgREST + Storage (`listing-photos`, private `listing-documents`) and the `delete-account` Edge Function under strict RLS (`v1.0.4`–`v1.0.6`). `iron-anchor-api` also supports real Supabase JWT verification and enforced route validations.
+- **Web-first Moderator Console**: Document review, Verified badge approval/rejection, fraud report resolution, and team role management live at `/moderation` on `iron-anchor-web.vercel.app` (role-gated by `public.user_roles`).
 
 ## Requirements-to-code matrix
 
@@ -68,24 +75,20 @@ The code wins for implementation questions. Specifications remain the requiremen
 - Feature and sync writes use soft-delete tombstones and UUID identities.
 - Sync batches are capped at 100 rows; pull/count pagination is bounded.
 
-## Code-backed drift and contradictions
+## Code-backed drift and resolution status (2026-12-15)
 
-1. **Resolved specification drift:** v1.1 is now explicitly the current Android planning baseline; v1.0 is historical.
-2. **Owner listing status drift:** [features/listings.py](/C:/repos/iron-anchor-ecosystem/iron-anchor-api/iron_anchor/features/listings.py) accepts every key in a broad `allowed` set, including `status`, and does not restrict values. The API reference says owner-writable statuses are `draft|active`; moderation statuses belong to moderator routes. This is an implementation/contract gap.
-3. **Active publish validation drift:** Sync push validates active listings in `sync.py`, while feature creation and update rely on database publish triggers. The feature route should return an explicit validation result and must not depend on an upstream 502 for publishability violations.
-4. **Favorite route validation drift:** [features/favorites.py](/C:/repos/iron-anchor-ecosystem/iron-anchor-api/iron_anchor/features/favorites.py) inserts listing UUIDs without checking that the listing exists and is active. Sync write validation checks active listings, creating cross-path behavior drift.
-5. **Alert route validation drift:** [features/favorites.py](/C:/repos/iron-anchor-ecosystem/iron-anchor-api/iron_anchor/features/favorites.py) inserts barangay alerts without checking that the barangay is active and archived. Sync write validation checks both.
-6. **Report route validation drift:** [features/moderation.py](/C:/repos/iron-anchor-ecosystem/iron-anchor-api/iron_anchor/features/moderation.py) delegates to `report()` in [services.py](/C:/repos/iron-anchor-ecosystem/iron-anchor-api/iron_anchor/services.py), which validates reason/UUID but does not verify the listing is active and not archived. Sync report creation validates the listing.
-7. **Role revoke idempotency exception:** [features/admin_roles.py](/C:/repos/iron-anchor-ecosystem/iron-anchor-api/iron_anchor/features/admin_roles.py) requires an idempotency key for role assignment but not role revocation. The revoke operation is repeat-safe because later requests find no live matching row, although this differs from the general feature-mutation convention.
-8. **Authentication contradiction:** business requirements specify Google/Supabase sign-in, while `SESSION_TOKENS_JSON` is the only implementation and is explicitly a stub.
-9. **Storage contradiction:** private storage buckets and document/photo metadata exist in SQL/API code, but no signed upload/download/lifecycle endpoint is implemented.
-10. **Alert contradiction:** the API exposes pull feed `GET /api/alerts/new-listings`; no push registration or delivery implementation exists.
-11. **Android live-verification risk:** the configured listing endpoint currently returns HTTP 502 (`IA-502`); successful live browse/detail behavior remains unverified.
-12. **Android theme drift:** Android uses the template purple/dynamic Material theme; it does not implement Landsome web tokens.
-13. **Android backup drift:** `android:allowBackup=true` and backup rules exist, but no Android secret/token/document backup exclusions are defined.
-14. **Test gap:** API tests use `FakeDB`; no live Supabase/RLS/migration test is present.
-15. **Web scope gap:** the web proxy allowlists all API/sync routes, but the web UI implements only compliance and cookie consent pages.
-16. **Schema/migration gap:** only SQL snapshot and forward migration are present; no migration runner or applied-migration history exists in the repositories.
+1. **Resolved — Specification baseline:** v1.1 is the current baseline; `v1.0.1`–`v1.0.6` migrations applied to live Supabase `iron-anchor-db`.
+2. **Resolved — Owner listing status drift:** `PATCH /api/listings/<listing_uuid>` in `iron-anchor-api` and `listings_update_owner_or_moderator` RLS in `v1.0.6` now strictly restrict owner-writable statuses to `draft|active`.
+3. **Resolved — Active publish validation drift:** `POST /api/listings` and `PATCH /api/listings/<listing_uuid>` explicitly validate required core fields, public map coordinates, and at least one photo before DB write (returning HTTP 400).
+4. **Resolved — Favorite route validation drift:** `POST /api/favorites` now verifies every target listing exists, is `active`, and is not archived.
+5. **Resolved — Alert route validation drift:** `POST /api/alerts` now verifies every target barangay exists, is `is_active = true`, and is not archived.
+6. **Resolved — Report route validation drift:** `POST /api/reports` (`services.report()`) now verifies the target listing exists, is `active`, and is not archived.
+7. **Resolved — Combined price + area range filter bug:** `services.listings()` now combines both ranges inside a single PostgREST `and=(...)` clause and supports server-side `q` title search.
+8. **Resolved — Production authentication:** `iron-anchor-api/iron_anchor/auth.py` validates real Supabase JWTs via `/auth/v1/user` (keeping `SESSION_TOKENS_JSON` as a test fallback); Android uses real Credential Manager Google Sign-In + Supabase Auth with Keystore AES-GCM token encryption.
+9. **Resolved — Storage & private document verification:** `listing-photos` (public read, owner write) and private `listing-documents` (owner upload + owner/moderator read via short-lived signed URLs in `/moderation`) are wired end-to-end with `listing_verifications` (`pending` → `verified`/`rejected`).
+10. **Resolved — Exact coordinate privacy:** `v1.0.6` tightened `listing_locations_read_members` RLS so exact coordinates are readable only by the listing owner and moderators/admins.
+11. **Resolved — Server-side Account Deletion & Android backup exclusions:** Deployed Supabase Edge Function `delete-account` (`verify_jwt: true`) invoked from Android Profile Delete Account; `backup_rules.xml` and `data_extraction_rules.xml` exclude `landsome_local_workspace.xml`, `landsome_secure_tokens.xml`, `listing_photos/`, and `listing_documents/`.
+12. **Open / Next-Phase Items:** Push notification delivery (FCM) beyond pull-based Updates, Room DB migration for large offline catalogs, and physical-device Play-signed Internal Testing verification (after registering Play App Signing SHA-1 in Google Cloud).
 
 ### API route drift and Android journey impact
 

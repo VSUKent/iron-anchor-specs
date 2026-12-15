@@ -1,20 +1,20 @@
 # Iron Anchor Android Handoff
 
-Status: Planning complete; implementation not authorized  
-Date: 2026-12-09
+Status: Landsome v3, Cloud Sync, Private Verification Documents, Web Moderation Console, and Server-Side Account Deletion shipped & verified  
+Date: 2026-12-15
 
 ## Purpose
 
-This document records the baseline for later Android procedures. It does not authorize implementation. The next milestone must provide explicit scope and approval before repository files or dependencies are changed.
+This document tracks cross-repository status across `iron-anchor-specs`, `iron-anchor-api`, `iron-anchor-web`, and `iron-anchor-android` for CSIT 105 Internal Testing and subsequent iterations.
 
 ## Repository baseline
 
-| Repository | Observed baseline |
+| Repository | Observed baseline (2026-12-15) |
 |---|---|
-| Specifications | Business logic, API reference, database schema, forward sync migration, design tokens, and development guidance are present. |
-| Android | Jetpack Compose scaffold only. One `MainActivity`, theme files, Gradle 9.6 wrapper, and example tests are present. No feature screens, navigation, networking, persistence, maps, authentication, or API models exist. |
-| API | Flask/Supabase API with registered feature routes and generic sync routes. The service-role key bypasses RLS and route logic enforces access. |
-| Web | Nuxt 3 proxy and regulatory-compliance pages. API proxy allowlist and cookie consent are implemented; marketplace UI is not present. |
+| Specifications (`iron-anchor-specs`) | Business logic v1.1, updated API reference, SQL snapshot `v1.0.0.sql`, applied migrations `v1.0.1`–`v1.0.6`, retroactive W46–W50 `<en-US>` release notes, and updated traceability audit. |
+| Android (`iron-anchor-android`) | Full Landsome v3 Compose app (`com.ironanchor.landsome`, `minSdk=26`, `compileSdk=36`, `targetSdk=36`, `versionCode=1`): Tarsier onboarding, Light/Dark/System theme, live Google Sign-In & Supabase Auth/Forgot Password, Keystore AES-GCM token vault, 92 Baybay barangays, maximizable OSMDroid maps, camera/gallery photo uploads, private Land Title / Tax Dec document uploads + `pending` verification sync, direct seller contact, cloud-synced favorites/alerts/reports, server-side `delete-account` Edge Function integration, Coil/OSMDroid caching, and backup exclusions. |
+| API (`iron-anchor-api`) | Flask/Supabase API deployed on Vercel (`https://iron-anchor-api.vercel.app`) with real Supabase JWT validation, server-side `q` search, combined price+area filters, hardened owner/favorite/alert/report validation, and 135 passing pytest tests. |
+| Web (`iron-anchor-web`) | Nuxt 3 site deployed on Vercel (`https://iron-anchor-web.vercel.app`) with Landsome v3 branding, compliance pages, `/reset-password`, `/confirm-email`, API proxy, and role-gated Moderator Console (`/moderation`). |
 
 ## Required Android milestone sequence
 
@@ -50,15 +50,9 @@ Do not invent contracts when artifacts disagree. Record the discrepancy and reso
 
 The cross-repository audit is [traceability-audit.md](./traceability-audit.md). It now records code-backed findings for API, web, Android, schema, tests, and environment behavior.
 
-## Handoff blockers
+## Remaining post-LE3 roadmap items
 
-- No approved feature scope or screen inventory.
-- Authentication is a temporary local bearer-token map, not real sign-in.
-- Storage object upload/download URLs and lifecycle endpoints do not exist.
-- Push notification behavior is absent; the API provides a pull feed only.
-- No Android map provider or map dependency is selected.
-- No Android API environment configuration is established.
-- No product metrics/telemetry provider is specified.
-- No account deletion or document retention workflow is specified.
-- The Android app has no implementation inventory beyond the template, so UI behavior cannot be validated from source.
+- Push notification delivery (FCM) to complement the live pull-based Updates Center.
+- Register Google Play App Signing SHA-1 in Google Cloud Console (`Landsome` project) once the release owner uploads the first signed `.aab` to Play Console Internal Testing.
+- Complete physical-device testing (weak network/airplane mode, denied camera permission, Play-signed install) and address ISO/IEC 25010 & 25019 tester feedback.
 

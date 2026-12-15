@@ -4,8 +4,9 @@ Version 1.0 API reference, based on `design/db-schema/v1.0.0.sql` and the curren
 
 ## Authentication and access
 
-- The current authentication implementation is the local `SESSION_TOKENS_JSON` bearer-token stub. Send `Authorization: Bearer <token>` for contributor, owner, participant, moderator, and administrator routes. Real Google/Supabase sign-in token verification is not implemented yet.
-- The API runs with the Supabase service key, which bypasses table RLS. Therefore handlers enforce user, role, ownership, and participant checks before querying or writing.
+- Bearer authentication (`Authorization: Bearer <token>`) verifies live Supabase JWTs against `SUPABASE_URL/auth/v1/user` and retains `SESSION_TOKENS_JSON` lookup for local/automated tests. Send `Authorization: Bearer <token>` for contributor, owner, participant, moderator, and administrator routes.
+- Native Android also writes authenticated user records directly to Supabase PostgREST, Storage (`listing-photos`, private `listing-documents`), and the `delete-account` Edge Function under strict RLS (`v1.0.4`–`v1.0.6`).
+- The API runs with the Supabase service key, which bypasses table RLS. Therefore handlers enforce user, role, ownership, active-parent, and participant checks before querying or writing.
 - Browser requests that include `Origin` must also pass the web proxy key guard on Vercel. The Nuxt server route drops `Origin` and adds `X-Code-Name-Web-Proxy-Key`; native clients without an `Origin` use bearer authentication and role checks directly. CORS response headers are granted only to exact `CORS_ORIGINS` entries.
 - `Idempotency-Key` is required on feature write routes. Sync writes are idempotent by row UUID and `updated_at`; client supplied actor columns are discarded or stamped by the server.
 - Server identity `id` is never returned. Cross-device row identifiers are the table-specific UUID columns listed below.
@@ -38,7 +39,7 @@ All row-level sync results also include an `opCode`. A stale write is not an err
 | Method and path | Payload / query | Access and result |
 | --- | --- | --- |
 | `GET /api/health` | — | Public; performs one light barangay query. |
-| `GET /api/listings` | `limit`, `offset`, `barangay_uuid`, `land_type_uuid`, `transaction_type`, `min_price`, `max_price`, `min_area`, `max_area` | Public, paged; reads `public_listing_search`, which contains coarsened location only. |
+| `GET /api/listings` | `limit`, `offset`, `q`, `barangay_uuid`, `land_type_uuid`, `transaction_type`, `min_price`, `max_price`, `min_area`, `max_area` | Public, paged; reads `public_listing_search`, which contains coarsened location only. Supports server-side title search (`q`) and combined price + area range filters. |
 | `GET /api/listings/<listing_uuid>` | — | Public limited listing data; private details are included for signed-in sessions. Exact coordinates and document paths are not included. |
 | `GET /api/listings/compare?listing_uuid=<uuid>&listing_uuid=<uuid>` | 2–4 distinct IDs | Public; compares only rows in the public listing view. |
 | `POST /api/listings` | `{title, exact_latitude, exact_longitude, barangay_uuid, land_type_uuid, area_value, area_unit, price, transaction_type, ...}`; optional `details` and `photos` | Signed-in owner; requires `Idempotency-Key`; creates listing and related location/details/photos under deterministic row UUIDs. |
@@ -128,4 +129,5 @@ Last-write-wins uses `updated_at`: strictly newer values apply; older values ret
 - Listing verification status is moderator-controlled. Verified status requires a live supporting document; review actor/time are server-generated.
 - Reports, inquiries, and inquiry messages use the schema status enums; status transitions available through the implemented API are documented above.
 - Metrics are aggregated by the database function and suppress values below 10.
-- Storage buckets are private in the SQL snapshot. This API registers `storage_path` metadata; signed upload/download URLs and object lifecycle endpoints are not implemented.
+- Storage buckets: `listing-photos` allows public reads for active listing photos while restricting uploads/deletes to listing owners; `listing-documents` remains strictly private (owner upload + owner/moderator read via short-lived signed URLs on `/moderation`).
+- Server-side account deletion is provided by the Supabase Edge Function `POST /functions/v1/delete-account` (`verify_jwt: true`), which archives user records, deletes owned storage objects, and removes the Supabase Auth user.
