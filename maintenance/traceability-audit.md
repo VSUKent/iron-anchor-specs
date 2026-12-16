@@ -87,7 +87,7 @@ The code wins for implementation questions. Specifications remain the requiremen
 10. **Resolved — Exact coordinate privacy:** `v1.0.6` tightened `listing_locations_read_members` RLS so exact coordinates are readable only by the listing owner and moderators/admins.
 11. **Resolved — Server-side Account Deletion & Android backup exclusions:** Deployed Supabase Edge Function `delete-account` (`verify_jwt: true`) verified from Android Profile Delete Account; `backup_rules.xml` and `data_extraction_rules.xml` exclude `landsome_local_workspace.xml`, `landsome_secure_tokens.xml`, `listing_photos/`, and `listing_documents/`.
 12. **Resolved — R8 Release Startup Crash (`DEF-001`):** Replaced AGP 9 partial `packageScope` R8 optimization with full R8 + `proguard-rules.pro` (`iron-anchor-android` PR #1 `886f7af`), verified via 4-pass physical-device QA on HONOR LGN-LX2 (Android 15) and published to Play Console Internal Testing (`AIA.01.0.003`, 32 testers).
-13. **Open / Next-Phase Items:** Final Play-signed store install check after initial Draft app propagation, collecting ISO/IEC 25010 & 25019 tester feedback, FCM push notification delivery beyond pull-based Updates, and Room DB migration for large offline catalogs.
+13. **Open / Next-Phase Items:** Collecting ISO/IEC 25010 & 25019 tester feedback (Play-signed Internal Testing install verified working on HONOR LGN-LX2), FCM push notification delivery beyond pull-based Updates, and Room DB migration for large offline catalogs.
 
 ### Historical route-drift notes (all resolved except documented idempotency exception)
 

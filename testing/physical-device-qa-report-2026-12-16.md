@@ -65,11 +65,11 @@
 | **Pass 4 — Physical Airplane Mode** | Enable physical Airplane Mode on device, trigger refresh/search, then disable Airplane Mode and retry | **PASS** | Friendly offline error surfaced with no crash; listings recovered cleanly on retry once connectivity returned. |
 | **Pass 4 — Denied Notifications (Android 15)** | Run Updates "Check now" with `POST_NOTIFICATIONS` denied/disabled | **PASS** | Graceful in-app updates refresh without runtime crash or permission loop. |
 | **Pass 4 — Per-Account Isolation & `DELETE` Account** | Sign out, sign into disposable test account, confirm no leaked favorites/contact details from primary account, run **Profile → Delete Account** (typed `DELETE`) | **PASS** | Complete per-account isolation confirmed; `delete-account` Edge Function wiped cloud account/storage and returned cleanly to signed-out state. |
+| **Play-Signed Store Install** | Opt into Play Console Internal Testing URL, download `com.ironanchor.landsome` (`1.0.0`, `AIA.01.0.003`) from Google Play Store, and verify live launch & end-to-end app flows | **PASS** | Play-signed build installed from Google Play Internal Testing on HONOR LGN-LX2 (Android 15) and operated cleanly end-to-end, confirming `Landsome Android Play Release` SHA-1 (`31:F9:79:...`) and Play App Signing re-signing work in production. |
 | **Logcat & Security Audit** | Inspect `adb logcat -b crash` and app-PID `*:W` / `*:E` logs across all 4 passes | **PASS** | **0 crashes**, **0 app-level errors**, and **0 leaked tokens, credentials, exact unpublished coordinates, or private document URLs** in device logs. |
 
 ---
 
-## 5. Pending Post-Publish Checks
+## 5. Remaining Post-Publish Follow-Ups
 
-- **Play-Signed Store Install Verification:** Once Google Play finishes initial Draft app Internal Testing propagation (typically 5–15 minutes after first publish), uninstall the local ADB release APK, install via the Google Play opt-in URL, and verify Google Sign-In once to confirm the `Landsome Android Play Release` SHA-1 (`31:F9:79:...`) end-to-end.
 - **External Tester Evaluation:** Collect ISO/IEC 25010 & 25019 responses from `Landsome Internal Testers` (32 testers) and triage any reported defects into `versionCode = 2` if needed before the ISO 2026-W51 weekly tag cutoff (Friday, 2026-12-18 17:00+).

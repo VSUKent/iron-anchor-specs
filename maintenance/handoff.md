@@ -53,7 +53,7 @@ The cross-repository audit is [traceability-audit.md](./traceability-audit.md), 
 
 ## Remaining post-LE3 roadmap items
 
-- Complete final Play-signed install verification once Play Console's initial Internal Testing propagation finishes, and address ISO/IEC 25010 & 25019 feedback from the 32-tester cohort.
+- Collect ISO/IEC 25010 & 25019 feedback from the 32-tester cohort (Play-signed Internal Testing install verified working on HONOR LGN-LX2).
 - Cut ISO 2026-W51 release tags (`AIA.01.0.003`, `BIA.01.0.004`, `WIA.01.0.004`, `SIA.01.0.005`) after Friday `2026-12-18 17:00` local time.
 - Push notification delivery (FCM) to complement the live pull-based Updates Center.
 - Room DB offline cache migration for larger offline catalogs.
